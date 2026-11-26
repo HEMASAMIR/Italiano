@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Host Arabia 2026 · Italian Trade Agency</title>
+  <meta name="description" content="Italian Trade Agency — Host Arabia 2026, 7–9.12.2026. Catalogue of the Italian companies.">
+  <meta name="theme-color" content="#FDD6C3">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-110 -110 220 220'%3E%3Crect x='-110' y='-110' width='220' height='220' rx='40' fill='%23FDD6C3'/%3E%3Cg fill='none' stroke='%2302A63B' stroke-width='9'%3E%3Ccircle cx='0' cy='-48' r='46'/%3E%3Ccircle cx='42' cy='-24' r='46'/%3E%3Ccircle cx='42' cy='24' r='46'/%3E%3Ccircle cx='0' cy='48' r='46'/%3E%3Ccircle cx='-42' cy='24' r='46'/%3E%3Ccircle cx='-42' cy='-24' r='46'/%3E%3C/g%3E%3Ccircle r='9' fill='%2302A63B'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/book.css">
+</head>
+<body>
+  <main class="stage" id="stage">
+    <button class="side side--prev" id="prev" aria-label="Previous page" title="Previous page (←)">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+
+    <div class="book" id="book" aria-live="polite">
+      <div class="sheet" id="sheet"></div>
+      <div class="spinner" aria-hidden="true"></div>
+    </div>
+
+    <button class="side side--next" id="next" aria-label="Next page" title="Next page (→)">
+      <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </main>
+
+  <nav class="bar" aria-label="Catalogue controls">
+    <div class="bar__progress"><i id="progress"></i></div>
+    <div class="bar__inner">
+      <div class="bar__group">
+        <button class="tool" id="home" title="Cover (Home)" aria-label="Cover">
+          <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>
+        </button>
+        <button class="tool tool--label" id="toIndex" title="Index (I)" aria-label="Index">
+          <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span>Index</span>
+        </button>
+      </div>
+
+      <div class="bar__group bar__group--center">
+        <button class="tool" id="prev2" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="tool tool--play" id="play" aria-label="Play" title="Auto-play (Space)">
+          <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24"><path d="M7.5 5h3v14h-3zM13.5 5h3v14h-3z"/></svg>
+        </button>
+        <button class="tool" id="next2" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+
+      <div class="bar__group bar__group--end">
+        <div class="counter"><b id="num">1</b><span>/</span><span id="total">32</span><em id="ptitle"></em></div>
+        <button class="tool" id="grid" title="All pages (G)" aria-label="All pages">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg>
+        </button>
+        <button class="tool" id="fs" title="Full screen (F)" aria-label="Full screen">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="overview" id="overview" hidden>
+    <div class="overview__head">
+      <span>All pages</span>
+      <button class="tool" id="closeGrid" aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="overview__grid" id="thumbs"></div>
+  </div>
+
+  <script src="assets/book.js"></script>
+  <script src="js/book.js"></script>
+</body>
+</html>

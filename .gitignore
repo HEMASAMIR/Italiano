@@ -1,0 +1,7 @@
+# catalogue source (kept out of the repository)
+*.pdf
+
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
