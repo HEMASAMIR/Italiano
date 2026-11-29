@@ -1,8 +1,6 @@
 {
-  "cleanUrls": true,
-  "rewrites": [
-    { "source": "/", "destination": "/book.html" },
-    { "source": "/site", "destination": "/index.html" }
+  "redirects": [
+    { "source": "/", "destination": "/book.html", "permanent": false }
   ],
   "headers": [
     {
