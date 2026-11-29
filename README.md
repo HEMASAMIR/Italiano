@@ -17,7 +17,7 @@ The blank notes pages (28–30) are not included.
   `index.html?autoplay=0` opens the site paused.
 - Move between pages with ← → (the buttons or the keyboard) or by swiping on mobile.
 - In the index, click a company to open its page.
-- `book.html` shows the catalogue page by page, exactly as the PDF.
+- `book.html` shows the catalogue page by page, exactly as the PDF. Zoom with the magnifier buttons, + / − keys, or a double-click on the page.
 
 ## Brand values (taken from the PDF)
 
@@ -33,7 +33,7 @@ The blank notes pages (28–30) are not included.
 
 ```
 index.html        main site
-book.html         page-by-page catalogue viewer
+book.html         page-by-page catalogue viewer (as the PDF, with zoom)
 css/              styles.css (site) · book.css (viewer)
 js/               data.js (all catalogue text) · app.js (site) · book.js (viewer)
 assets/           logos, photos, portraits, illustrations, page images

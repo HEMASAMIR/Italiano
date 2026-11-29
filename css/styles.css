@@ -478,3 +478,18 @@ body, .cover__title, .company__name, .index__head h1, .letter__body h2, .stat b,
 .divider__art { width: min(calc(100svh - var(--bar-h) - 60px), 92vw); }
 .divider__art img { mix-blend-mode: normal; }
 @media (max-width: 900px) { .company__top > div:first-child { display: none; } }
+/* partner logos always above the emblem, and the emblem kept clear of them */
+.cover__partners { z-index: 3; }
+.cover__art { margin-top: 70px; position: relative; z-index: 1; }
+@media (max-width: 900px) { .cover__art { margin-top: 0; } .cover__partners { position: static; margin-bottom: 20px; } .cover { padding-top: 24px; } }
+@media (max-width: 900px) {
+  /* same order as the printed cover: logos → title & date → emblem */
+  .cover__partners { order: -2; }
+  .cover__copy { order: 0; }
+  .cover__art { order: 1; max-width: 440px; }
+}
+@media (max-width: 900px) {
+  .cover { min-height: 0; gap: 28px; align-content: start; }
+  .cover__copy { padding-top: 10px; }
+  .cover__rule { min-height: 110px; }
+}

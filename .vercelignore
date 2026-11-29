@@ -1,0 +1,4 @@
+*.pdf
+tools/
+README.md
+.git/

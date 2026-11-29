@@ -139,3 +139,35 @@ body.is-playing.is-idle { cursor: none; }
 @media (prefers-reduced-motion: reduce) {
   .page { transition-duration: .01ms; }
 }
+
+/* ---------- sharper, bigger page + zoom ---------- */
+:root { --page: min(calc(100vw - 150px), calc(100svh - var(--bar-h) - 20px)); }
+@media (max-width: 760px) { :root { --page: min(calc(100vw - 12px), calc(100svh - var(--bar-h) - 12px)); } }
+.book { overflow: hidden; cursor: zoom-in; }
+.book.is-zoomed { cursor: zoom-out; }
+.sheet { transition: transform .35s var(--ease), transform-origin .12s linear; will-change: transform; }
+.page img { image-rendering: -webkit-optimize-contrast; }
+.tool[disabled] { opacity: .3; pointer-events: none; }
+
+/* ==========================================================
+   Readable layout: the page fills the screen width and scrolls
+   (like "fit width" in a PDF reader). Three sizes:
+   fit-page (whole page) · fit-width (default) · fit-large
+   ========================================================== */
+.stage { display: block; overflow: auto; overscroll-behavior: contain; scroll-behavior: auto; }
+.book { margin: 18px auto 28px; cursor: zoom-in; overflow: visible; }
+.sheet { transform: none !important; transition: none; }
+body.fit-page  { --page: min(calc(100vw - 150px), calc(100svh - var(--bar-h) - 36px)); }
+body.fit-width { --page: min(calc(100vw - 170px), 1500px); }
+body.fit-large { --page: calc(min(calc(100vw - 170px), 1500px) * 1.6); }
+body.fit-large .book { cursor: zoom-out; margin-left: 85px; margin-right: 85px; }
+.side { position: fixed; top: calc((100svh - var(--bar-h)) / 2); z-index: 5; }
+.side--prev { left: 18px; }
+.side--next { right: 18px; }
+@media (max-width: 760px) {
+  body.fit-page  { --page: min(calc(100vw - 12px), calc(100svh - var(--bar-h) - 12px)); }
+  body.fit-width { --page: calc(100vw - 12px); }
+  body.fit-large { --page: calc((100vw - 12px) * 1.8); }
+  body.fit-large .book { margin-left: 6px; margin-right: 6px; }
+  .book { margin: 6px auto 10px; }
+}

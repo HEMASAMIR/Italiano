@@ -86,16 +86,16 @@
   --------------------------------------------------------------- */
   const pages = [
     // same order as the printed catalogue (the blank notes pages 28–30 are left out)
-    { route: "/", kind: "cover", dur: 8000 },
-    { route: "/hotel-equipment", kind: "divider", art: "equipment", label: "hotel equipment", dur: 5000 },
-    { route: "/index", kind: "index", dur: 10000 },
-    ...C.welcomes.map((w) => ({ route: "/welcome/" + w.id, kind: "welcome", data: w, dur: 16000 })),
-    { route: "/hotel-furniture", kind: "divider", art: "furniture", label: "hotel furniture", dur: 5000 },
-    { route: "/companies", kind: "divider", art: "companies", label: "Italian companies", count: true, dur: 5000 },
-    ...C.companies.map((c, i) => ({ route: "/company/" + c.id, kind: "company", data: c, no: i + 1, dur: 10000 + Math.min(8000, c.description.join(" ").length * 6) })),
-    { route: "/catering", kind: "divider", art: "catering", label: "catering", dur: 5000 },
-    { route: "/professional-kitchens", kind: "divider", art: "kitchens", label: "professional kitchens", dur: 5000 },
-    { route: "/contacts", kind: "divider", art: "back", label: "Italian Trade Agency", dur: 9000 }
+    { route: "/", kind: "cover", dur: 10000 },
+    { route: "/hotel-equipment", kind: "divider", art: "equipment", label: "hotel equipment", dur: 10000 },
+    { route: "/index", kind: "index", dur: 15000 },
+    ...C.welcomes.map((w) => ({ route: "/welcome/" + w.id, kind: "welcome", data: w, dur: 15000 })),
+    { route: "/hotel-furniture", kind: "divider", art: "furniture", label: "hotel furniture", dur: 10000 },
+    { route: "/companies", kind: "divider", art: "companies", label: "Italian companies", count: true, dur: 10000 },
+    ...C.companies.map((c, i) => ({ route: "/company/" + c.id, kind: "company", data: c, no: i + 1, dur: c.description.join(" ").length > 900 ? 15000 : 10000 })),
+    { route: "/catering", kind: "divider", art: "catering", label: "catering", dur: 10000 },
+    { route: "/professional-kitchens", kind: "divider", art: "kitchens", label: "professional kitchens", dur: 10000 },
+    { route: "/contacts", kind: "divider", art: "back", label: "Italian Trade Agency", dur: 10000 }
   ];
   const routeIndex = (r) => pages.findIndex((p) => p.route === r);
   const sectorCount = (s) => C.companies.filter((c) => c.sector === s).length;

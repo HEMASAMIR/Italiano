@@ -18,7 +18,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "pages"
-WIDTH = 2000  # rendered page width in px
+WIDTH = 3000  # rendered page width in px (sharp when zoomed)
 
 
 def rel(r, trim):
@@ -74,7 +74,7 @@ def main(pdf):
         im = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
         fill_white_edges(im)
         name = f"p{i + 1:02d}.jpg"
-        im.save(OUT / name, "JPEG", quality=86, optimize=True, progressive=True)
+        im.save(OUT / name, "JPEG", quality=92, subsampling=0, optimize=True, progressive=True)
 
         links = []
         text = page.get_text()

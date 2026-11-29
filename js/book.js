@@ -6,8 +6,8 @@
   const B = window.BOOK;
   const N = B.pages.length;
   const INDEX_PAGE = 3;
-  const PAGE_TIME = 8000;          // ms per page in auto-play
-  const BLANK_TIME = 2500;         // notes pages (no text) go faster
+  const PAGE_TIME = 10000;         // ms per page in auto-play
+  const BLANK_TIME = 10000;        // notes pages (no text)
   const RESUME_AFTER = 20000;      // auto-play resumes after this long without input
 
   const $ = (id) => document.getElementById(id);
@@ -79,6 +79,7 @@
     };
     img.complete && img.naturalWidth ? reveal() : (img.onload = reveal, img.onerror = reveal);
 
+    stage.scrollTop = 0; stage.scrollLeft = 0;
     current = n;
     if (location.hash !== "#" + n) history.replaceState(null, "", "#" + n);
     $("num").textContent = n;
@@ -93,15 +94,24 @@
 
   /* ---------- auto-play ---------- */
   let playing = false;
+  const stage = $("stage");
+  const LONG_PAGES = [3, 4, 5, 15];   // index, the two welcome letters, Caffitaly: more text → 15 s
   const player = (() => {
-    let start = 0, held = 0;
-    const dur = () => (B.pages[current - 1].blank ? BLANK_TIME : PAGE_TIME);
+    let start = 0, held = 0, from = 0;
+    const dur = () => (LONG_PAGES.includes(current) ? 15000 : B.pages[current - 1].blank ? BLANK_TIME : PAGE_TIME);
     function tick() {
       const t = performance.now();
       if (!playing || t < held) return;
-      if (!start) start = t;
+      if (!start) { start = t; from = stage.scrollTop; }
       const k = Math.min(1, (t - start) / dur());
       bar.style.transform = `scaleX(${k})`;
+      // read the page top to bottom: scroll gently between 15 % and 90 % of the page time
+      const max = stage.scrollHeight - stage.clientHeight;
+      if (max > 10) {
+        const s = Math.max(0, Math.min(1, (k - 0.15) / 0.75));
+        const e = s < .5 ? 2 * s * s : 1 - Math.pow(-2 * s + 2, 2) / 2;
+        stage.scrollTop = from + (max - from) * e;
+      }
       if (k >= 1 && !busy) { start = 0; current >= N ? show(1, 1) : go(1); }
     }
     setInterval(tick, 50);
@@ -113,6 +123,49 @@
       hold() { if (playing) { held = performance.now() + RESUME_AFTER; start = 0; bar.style.transform = "scaleX(0)"; } }
     };
   })();
+
+  /* ---------- page size (like a PDF reader) ----------
+     0 = whole page on screen · 1 = fit width (default, readable) · 2 = larger
+     Buttons 🔍− / 🔍+, keys − / + / 0, or double-click the page. */
+  const MODES = ["fit-page", "fit-width", "fit-large"];
+  const zoom = (() => {
+    let mode = 1;
+    const apply = (anchor) => {
+      // keep the point under the cursor in place when the size changes
+      let rx = 0.5, ry = 0, ax = 0, ay = 0;
+      if (anchor) {
+        const r = book.getBoundingClientRect();
+        rx = (anchor.x - r.left) / r.width; ry = (anchor.y - r.top) / r.height;
+        const s = stage.getBoundingClientRect();
+        ax = anchor.x - s.left; ay = anchor.y - s.top;
+      }
+      MODES.forEach((m, i) => document.body.classList.toggle(m, i === mode));
+      $("zoomOut").disabled = mode === 0;
+      $("zoomIn").disabled = mode === MODES.length - 1;
+      if (anchor) {
+        const r = book.getBoundingClientRect(), s = stage.getBoundingClientRect();
+        stage.scrollLeft += (r.left + rx * r.width) - (s.left + ax);
+        stage.scrollTop += (r.top + ry * r.height) - (s.top + ay);
+      }
+    };
+    return {
+      get on() { return mode === 2; },
+      set(m) { mode = m; apply(); },
+      step(d, anchor) { const m = Math.max(0, Math.min(MODES.length - 1, mode + d)); if (m !== mode) { mode = m; apply(anchor); player.hold(); } },
+      init() { apply(); }
+    };
+  })();
+  zoom.init();
+  $("zoomIn").onclick = () => zoom.step(1);
+  $("zoomOut").onclick = () => zoom.step(-1);
+  book.addEventListener("dblclick", (e) => {
+    if (e.target.closest("a")) return;
+    e.preventDefault();
+    zoom.step(zoom.on ? -1 : 1, { x: e.clientX, y: e.clientY });
+  });
+  // reading by hand (wheel / touch scroll) pauses the tour for a moment
+  stage.addEventListener("wheel", () => player.hold(), { passive: true });
+  stage.addEventListener("touchmove", () => player.hold(), { passive: true });
 
   /* ---------- all-pages overview ---------- */
   const overview = $("overview");
@@ -164,13 +217,16 @@
     else if (k.toLowerCase() === "i") show(INDEX_PAGE);
     else if (k.toLowerCase() === "g") overview.hidden ? openGrid() : closeGrid();
     else if (k.toLowerCase() === "f") $("fs").click();
+    else if (k === "+" || k === "=") zoom.step(1);
+    else if (k === "-" || k === "_") zoom.step(-1);
+    else if (k === "0") zoom.set(1);
   });
 
   // swipe
   let sx = 0, sy = 0;
   addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   addEventListener("touchend", (e) => {
-    if (!overview.hidden) return;
+    if (!overview.hidden || zoom.on) return;
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) { player.hold(); dx < 0 ? (current >= N ? show(1, 1) : go(1)) : go(-1); }
   }, { passive: true });
@@ -186,5 +242,6 @@
   /* ---------- start ---------- */
   const start = parseInt(location.hash.slice(1), 10);
   show(start >= 1 && start <= N ? start : 1, 1);
-  if (/[?&](autoplay|kiosk)\b/.test(location.search)) player.play();
+  // auto-play is ON by default; book.html?autoplay=0 opens it paused
+  if (!/[?&]autoplay=0\b/.test(location.search)) player.play();
 })();
