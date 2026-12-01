@@ -154,8 +154,12 @@ body.is-playing.is-idle { cursor: none; }
    (like "fit width" in a PDF reader). Three sizes:
    fit-page (whole page) · fit-width (default) · fit-large
    ========================================================== */
-.stage { display: block; overflow: auto; overscroll-behavior: contain; scroll-behavior: auto; }
-.book { margin: 18px auto 28px; cursor: zoom-in; overflow: visible; }
+.stage {
+  display: flex; flex-direction: column;
+  overflow: auto; overscroll-behavior: contain; scroll-behavior: auto;
+  padding: 18px 0 28px;
+}
+.book { margin: auto; flex: 0 0 auto; cursor: zoom-in; overflow: visible; }
 .sheet { transform: none !important; transition: none; }
 body.fit-page  { --page: min(calc(100vw - 150px), calc(100svh - var(--bar-h) - 36px)); }
 body.fit-width { --page: min(calc(100vw - 170px), 1500px); }
@@ -165,9 +169,32 @@ body.fit-large .book { cursor: zoom-out; margin-left: 85px; margin-right: 85px; 
 .side--prev { left: 18px; }
 .side--next { right: 18px; }
 @media (max-width: 760px) {
+  .stage { padding: 6px 0 10px; }
   body.fit-page  { --page: min(calc(100vw - 12px), calc(100svh - var(--bar-h) - 12px)); }
   body.fit-width { --page: calc(100vw - 12px); }
   body.fit-large { --page: calc((100vw - 12px) * 1.8); }
   body.fit-large .book { margin-left: 6px; margin-right: 6px; }
-  .book { margin: 6px auto 10px; }
+}
+
+/* ==========================================================
+   Portrait / vertical totem display:
+   Full-width page, vertically centred, seamless page background
+   so there is no boxed cutout or empty bottom half.
+   ========================================================== */
+@media (max-aspect-ratio: 1/1) {
+  body { transition: background-color .55s var(--ease); }
+  body.fit-width[data-bg="peach"] { background: #FCD6C3; }
+  body.fit-width[data-bg="white"] { background: #FFFFFF; }
+  body[data-bg="peach"] .book { background: #FCD6C3; }
+  body.fit-width .stage { padding: 0; }
+  body.fit-width { --page: 100vw; }
+  body.fit-width .book { box-shadow: none; }
+  body.fit-width[data-align="bottom"] .book { margin-top: auto; margin-bottom: 0; }
+  body.fit-page { --page: min(calc(100vw - 32px), calc(100svh - var(--bar-h) - 32px)); }
+  body.fit-large { --page: 180vw; }
+  body.fit-large .book { margin: auto 0; }
+  .side { width: 44px; height: 44px; opacity: .55; }
+  .side--prev { left: 10px; }
+  .side--next { right: 10px; }
+  body.is-playing.is-idle .side { opacity: .18; }
 }

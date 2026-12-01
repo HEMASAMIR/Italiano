@@ -6,6 +6,8 @@
   const B = window.BOOK;
   const N = B.pages.length;
   const INDEX_PAGE = 3;
+  const PEACH_PAGES = new Set([1, 2, 6, 7, 27, 31, 32]);
+  const BOTTOM_ALIGN_PAGES = new Set([31]); // stove illustration bleeds to the bottom edge
   const PAGE_TIME = 10000;         // ms per page in auto-play
   const BLANK_TIME = 10000;        // notes pages (no text)
   const RESUME_AFTER = 20000;      // auto-play resumes after this long without input
@@ -81,6 +83,8 @@
 
     stage.scrollTop = 0; stage.scrollLeft = 0;
     current = n;
+    document.body.dataset.bg = PEACH_PAGES.has(n) ? "peach" : "white";
+    document.body.dataset.align = BOTTOM_ALIGN_PAGES.has(n) ? "bottom" : "center";
     if (location.hash !== "#" + n) history.replaceState(null, "", "#" + n);
     $("num").textContent = n;
     $("ptitle").textContent = titleOf(n);

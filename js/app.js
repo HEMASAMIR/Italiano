@@ -94,6 +94,9 @@
     { route: "/companies", kind: "divider", art: "companies", label: "Italian companies", count: true, dur: 10000 },
     ...C.companies.map((c, i) => ({ route: "/company/" + c.id, kind: "company", data: c, no: i + 1, dur: c.description.join(" ").length > 900 ? 15000 : 10000 })),
     { route: "/catering", kind: "divider", art: "catering", label: "catering", dur: 10000 },
+    { route: "/notes/28", kind: "notes", page: 28, dur: 5000 },
+    { route: "/notes/29", kind: "notes", page: 29, dur: 5000 },
+    { route: "/notes/30", kind: "notes", page: 30, dur: 5000 },
     { route: "/professional-kitchens", kind: "divider", art: "kitchens", label: "professional kitchens", dur: 10000 },
     { route: "/contacts", kind: "divider", art: "back", label: "Italian Trade Agency", dur: 10000 }
   ];
@@ -210,6 +213,20 @@
     return `<section class="page divider" aria-label="${esc(p.label)}">
       <div class="divider__art rv">${art ? `<img src="${esc(art)}" alt="${esc(p.label)}">` : rosette({ cls: "bloom spin-slow" })}</div>
       ${art ? "" : `<div class="divider__word rv" style="--d:3"><span>${esc(p.label)}</span></div>`}
+    </section>`;
+  }
+
+  function viewNotes(p) {
+    const topLines = Array.from({ length: 7 }, () => "<i></i>").join("");
+    return `<section class="page notes" aria-label="Notes page ${p.page}">
+      <div class="notes__sheet">
+        <div class="notes__head">
+          <div class="notes__top">${topLines}</div>
+          <div class="notes__mark">${rosette({ stroke: 5 })}</div>
+        </div>
+        <div class="notes__lines"></div>
+        <div class="pagefoot"><a href="#/index" style="text-decoration:none">index</a><span class="pg">${p.page}</span></div>
+      </div>
     </section>`;
   }
 
@@ -338,6 +355,7 @@
       case "welcome": html = viewWelcome(p.data); break;
       case "index": html = viewIndex(); break;
       case "divider": html = viewDivider(p); break;
+      case "notes": html = viewNotes(p); break;
       case "company": html = viewCompany(p.data, p.no); break;
       case "contacts": html = viewContacts(); break;
     }

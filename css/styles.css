@@ -360,7 +360,7 @@ body.is-playing.is-idle { cursor: none; }
 /* ==========================================================
    RESPONSIVE
    ========================================================== */
-@media (max-width: 1080px) {
+@media (max-width: 1080px), (max-aspect-ratio: 1/1) {
   .index__grid { grid-template-columns: 1fr; }
   .index__word { display: none; }
   .index__head { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; align-items: start; }
@@ -368,7 +368,7 @@ body.is-playing.is-idle { cursor: none; }
   .index__head .toc, .index__head .ita100 { grid-column: 1; }
   .index__head .filters, .index__head .search { grid-column: 1 / -1; }
 }
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
   :root { --bar-h: 62px; }
   .topnav { display: none; }
   .controls { margin-left: auto; }
@@ -431,7 +431,7 @@ body.is-playing.is-idle { cursor: none; }
 .gallery--center .gallery__main:hover img { transform: scale(1.02); }
 .gallery--center .gallery__thumbs { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
 .gallery--center .gallery__thumbs button { width: 120px; flex: none; }
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
   .gallery--center { margin-top: 32px; }
   .gallery--center .gallery__main { height: auto; aspect-ratio: 4 / 3; }
 }
@@ -442,12 +442,12 @@ body.is-playing.is-idle { cursor: none; }
 .gallery--center .gallery__main img { position: static; width: auto; height: auto; max-width: 100%; max-height: min(66vh, 640px); object-fit: contain; }
 .gallery--center .gallery__thumbs { margin-top: 4px; }
 .company__body { margin-bottom: 8px; }
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
   .gallery--center { margin-bottom: 30px; }
   .gallery--center .gallery__main { aspect-ratio: auto; }
   .gallery--center .gallery__main img { max-height: 60vh; }
 }
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
   .logo-card { min-height: 0; margin-bottom: 10px; }
   .logo-card img { max-height: 90px; max-width: 220px; }
 }
@@ -477,19 +477,102 @@ body, .cover__title, .company__name, .index__head h1, .letter__body h2, .stat b,
 .pn small { font-size: 18px; letter-spacing: 0; }
 .divider__art { width: min(calc(100svh - var(--bar-h) - 60px), 92vw); }
 .divider__art img { mix-blend-mode: normal; }
-@media (max-width: 900px) { .company__top > div:first-child { display: none; } }
+@media (max-width: 900px), (max-aspect-ratio: 1/1) { .company__top > div:first-child { display: none; } }
 /* partner logos always above the emblem, and the emblem kept clear of them */
 .cover__partners { z-index: 3; }
 .cover__art { margin-top: 70px; position: relative; z-index: 1; }
-@media (max-width: 900px) { .cover__art { margin-top: 0; } .cover__partners { position: static; margin-bottom: 20px; } .cover { padding-top: 24px; } }
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-aspect-ratio: 1/1) { .cover__art { margin-top: 0; } .cover__partners { position: static; margin-bottom: 20px; } .cover { padding-top: 24px; } }
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
   /* same order as the printed cover: logos → title & date → emblem */
   .cover__partners { order: -2; }
   .cover__copy { order: 0; }
-  .cover__art { order: 1; max-width: 440px; }
+  .cover__art { order: 1; max-width: min(86vw, 680px); }
 }
-@media (max-width: 900px) {
-  .cover { min-height: 0; gap: 28px; align-content: start; }
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .cover { min-height: calc(100svh - var(--bar-h)); gap: 28px; align-content: space-evenly; }
   .cover__copy { padding-top: 10px; }
   .cover__rule { min-height: 110px; }
+}
+
+/* ==========================================================
+   Vertical totem / large portrait kiosk (>= 700px wide):
+   Large, crisp, high-readability text and full-screen framing
+   ========================================================== */
+@media (max-aspect-ratio: 1/1) and (min-width: 700px) {
+  :root { --bar-h: 78px; --gutter: 56px; }
+  .brand__mark { width: 40px; height: 40px; }
+  .brand__text { font-size: 22px; }
+  .pager { font-size: 16px; margin-right: 14px; }
+  .ctl { width: 46px; height: 46px; }
+  .ctl svg { width: 20px; height: 20px; }
+
+  .cover { padding: 48px var(--gutter) 56px; justify-items: start; }
+  .cover__partners img { height: 84px; }
+  .cover__title { font-size: clamp(72px, 9.2vw, 124px); }
+  .cover__date { font-size: clamp(28px, 3vw, 38px); }
+  .cover__art { max-width: min(82vw, 720px); justify-self: center; }
+
+  .divider { padding: 24px; }
+  .divider__art { width: min(94vw, calc(100svh - var(--bar-h) - 48px)); }
+
+  .index__grid { padding: 40px var(--gutter) 44px calc(var(--gutter) + 18px); gap: 28px; }
+  .index__head { grid-template-columns: auto 1fr; align-items: center; gap: 20px 44px; }
+  .index__head .ita100 { grid-column: 1; margin-bottom: 0; }
+  .index__head .toc { grid-column: 2; margin-bottom: 0; }
+  .ita100 img { height: 84px; }
+  .toc a { font-size: 21px; grid-template-columns: 36px 1fr; padding: 11px 0 7px; }
+  .list__label { font-size: 18px; padding-bottom: 10px; }
+  .row { padding: 14px 0 12px; grid-template-columns: 54px 1fr 0 32px; }
+  .row__no { font-size: 20px; }
+  .row__name { font-size: 25px; }
+
+  .letter__grid { padding: 48px var(--gutter) 64px; gap: 32px; }
+  .letter__side { grid-template-columns: 200px 1fr; gap: 22px 28px; align-items: center; }
+  .signature b { font-size: 26px; }
+  .signature span { font-size: 19px; }
+  .org--logo img { height: 68px; }
+  .kicker { font-size: 17px; margin-bottom: 18px; }
+  .letter__body h2 { font-size: clamp(34px, 4vw, 52px); margin-bottom: 24px; }
+  .letter__body p { font-size: clamp(21px, 2.2vw, 27px); line-height: 1.6; max-width: none; text-indent: 1.5em; }
+  .ita-box { grid-column: 1 / -1; margin-top: 4px; padding-top: 18px; }
+  .ita-box h3 { font-size: 19px; }
+  .ita-box p { font-size: 19px; line-height: 1.6; }
+
+  .company__inner { padding: 44px var(--gutter) 52px; min-height: calc(100svh - var(--bar-h)); display: flex; flex-direction: column; }
+  .company__name { font-size: clamp(50px, 6vw, 82px); }
+  .rules { margin: 22px 0 28px; }
+  .gallery--center { margin: 0 auto 30px; width: 100%; }
+  .gallery--center .gallery__main img { max-height: 36vh; }
+  .gallery--center .gallery__thumbs button { width: 136px; }
+  .company__body { gap: 24px; margin-bottom: 16px; }
+  .logo-card { min-height: 0; margin-bottom: 8px; }
+  .logo-card img { max-height: 115px; max-width: 320px; }
+  .desc p { font-size: clamp(23px, 2.35vw, 30px); line-height: 1.58; max-width: none; }
+  .desc.is-long p { font-size: clamp(20px, 2.05vw, 25px); line-height: 1.52; }
+  .contact { grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; padding-top: 26px; }
+  .contact h3, .contact h4 { font-size: 22px; margin-bottom: 10px; }
+  .contact p { font-size: 20px; line-height: 1.58; }
+  .contact .lnk { font-size: 19px; padding: 3px 0; }
+  .contact-card { padding: 24px 28px; }
+  .contact-card p { font-size: 24px !important; margin-bottom: 10px !important; }
+  .contact .lnk svg { width: 19px; height: 19px; }
+  .pn { margin-top: auto; padding-top: 24px; }
+  .pn a { padding: 22px 0; }
+  .pn span { font-size: 24px; }
+  .pagefoot { font-size: 16px; padding-top: 14px; }
+}
+
+/* ==========================================================
+   NOTES (pages 28–30)
+   ========================================================== */
+.notes { background: var(--paper); min-height: calc(100svh - var(--bar-h)); display: flex; flex-direction: column; }
+.notes__sheet { max-width: var(--maxw); width: 100%; margin: 0 auto; padding: clamp(32px, 5vw, 68px) var(--gutter) 36px; flex: 1; display: flex; flex-direction: column; }
+.notes__head { display: grid; grid-template-columns: 1fr clamp(110px, 14vw, 180px); gap: clamp(24px, 4vw, 64px); align-items: start; }
+.notes__top { display: flex; flex-direction: column; gap: 40px; padding-top: 12px; }
+.notes__top i { display: block; height: 1px; background: rgba(230, 22, 32, .55); }
+.notes__mark { width: 100%; padding: 6px 0; }
+.notes__mark .rosette { width: 100%; }
+.notes__lines {
+  flex: 1; min-height: 280px; margin-top: 0;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 40px, rgba(230, 22, 32, .55) 40px 41px);
 }

@@ -1,7 +1,4 @@
 {
-  "redirects": [
-    { "source": "/", "destination": "/book.html", "permanent": false }
-  ],
   "headers": [
     {
       "source": "/assets/(.*)",
