@@ -385,7 +385,7 @@
     if (old && current >= 0 && !reduceMotion) {
       old.classList.add("is-leaving");
       rendering = true;
-      setTimeout(() => { rendering = false; render(routeIndex(currentRoute()), dir); }, 380);
+      setTimeout(() => { rendering = false; render(routeIndex(currentRoute()), dir); }, 450);
     } else render(idx, dir);
   }
 
@@ -501,7 +501,7 @@
       if (k >= 1) { start = 0; step(1); }
     }
     return {
-      play() { playing = true; document.body.classList.add("is-playing"); heldUntil = 0; start = 0; $("#btnPlay").setAttribute("aria-label", "Pause automatic tour"); if (!raf) raf = setInterval(tick, 30); },
+      play() { playing = true; document.body.classList.add("is-playing"); heldUntil = 0; start = 0; $("#btnPlay").setAttribute("aria-label", "Pause automatic tour"); if (!raf) { raf = 1; (function loop() { tick(); requestAnimationFrame(loop); })(); } },
       stop() { playing = false; document.body.classList.remove("is-playing"); bar.style.transform = "scaleX(0)"; $("#btnPlay").setAttribute("aria-label", "Start automatic tour"); },
       toggle() { playing ? this.stop() : this.play(); },
       restart() { start = 0; bar.style.transform = "scaleX(0)"; },
