@@ -198,3 +198,14 @@ body.fit-large .book { cursor: zoom-out; margin-left: 85px; margin-right: 85px; 
   .side--next { right: 10px; }
   body.is-playing.is-idle .side { opacity: .18; }
 }
+
+/* ==========================================================
+   Anti-flicker: pages stay on their own compositor layer for the
+   whole time (no re-rasterising / sharpness jump when a fade ends),
+   and the sheet must not become a containing block, so a page that
+   is pinned in place during a layout change stays exactly put.
+   ========================================================== */
+.sheet { will-change: auto; }
+.page { will-change: opacity; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(0); }
+.page img { image-rendering: auto; }
+.page.is-out.is-moved { opacity: 0; }

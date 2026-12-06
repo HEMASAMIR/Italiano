@@ -51,40 +51,67 @@
     cache[n] = im;
   }
 
-  /* ---------- show a page ---------- */
+  /* ---------- show a page ----------
+     Smooth crossfade with no jumps:
+     - the new image is fully decoded before it fades in (no half-drawn frame)
+     - layout changes (scroll reset, background, bottom alignment) happen only at
+       reveal time, and if they would move the old page, the old page is pinned
+       where it was on screen and fades out instead of jumping
+     - only pages *under* the new one are removed, and only when its fade has ended */
+  function applyLayout(n) {
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+    document.body.dataset.bg = PEACH_PAGES.has(n) ? "peach" : "white";
+    document.body.dataset.align = BOTTOM_ALIGN_PAGES.has(n) ? "bottom" : "center";
+  }
+
   function show(n, dirHint) {
     n = Math.max(1, Math.min(N, n));
     if (n === current || busy) return;
-    const dir = dirHint || (n > current ? 1 : -1);
+    busy = true;
     const old = sheet.querySelector(".page.is-in");
     const el = pageEl(n);
     sheet.appendChild(el);
     const img = el.querySelector("img");
-    book.classList.add("is-loading");
-    busy = true;
+    // spinner only if loading is actually slow (avoids a flash on every page)
+    const loadT = setTimeout(() => book.classList.add("is-loading"), 200);
 
     const reveal = () => {
+      clearTimeout(loadT);
       book.classList.remove("is-loading");
+      let moved = false;
+      if (old) {
+        const a = old.getBoundingClientRect();
+        applyLayout(n);
+        const b = old.getBoundingClientRect();
+        if (Math.abs(a.top - b.top) > 0.5 || Math.abs(a.left - b.left) > 0.5 || Math.abs(a.width - b.width) > 0.5) {
+          Object.assign(old.style, { position: "fixed", left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px", right: "auto", bottom: "auto" });
+          moved = true;
+        }
+      } else applyLayout(n);
       void el.offsetWidth; // commit the start state so the fade runs
-      if (old) { old.classList.remove("is-in"); old.classList.add("is-out"); }
+      if (old) { old.classList.remove("is-in"); old.classList.add("is-out"); if (moved) old.classList.add("is-moved"); }
       el.classList.add("is-in");
-      // drop the page underneath only after the new one has fully faded in
       let done = false;
-      const cleanup = () => {
-        if (done || !el.isConnected) return;
+      const cleanup = (e) => {
+        if (e && (e.target !== el || e.propertyName !== "opacity")) return; // ignore bubbling from links
+        if (done) return;
         done = true;
-        sheet.querySelectorAll(".page.is-out").forEach((p) => p.remove());
+        el.removeEventListener("transitionend", cleanup);
+        let p = el.previousElementSibling;
+        while (p) { const q = p.previousElementSibling; p.remove(); p = q; }
       };
-      el.addEventListener("transitionend", cleanup, { once: true });
-      setTimeout(cleanup, 1500);
-      setTimeout(() => { busy = false; }, 250);
+      el.addEventListener("transitionend", cleanup);
+      setTimeout(() => cleanup(), 1500);
+      setTimeout(() => { busy = false; }, 300);
     };
-    img.complete && img.naturalWidth ? reveal() : (img.onload = reveal, img.onerror = reveal);
+    let revealed = false;
+    const once = () => { if (!revealed) { revealed = true; reveal(); } };
+    if (img.decode) img.decode().then(once, once);
+    else if (img.complete && img.naturalWidth) once();
+    else { img.onload = once; img.onerror = once; }
+    setTimeout(once, 4000); // never hang on a broken image
 
-    stage.scrollTop = 0; stage.scrollLeft = 0;
     current = n;
-    document.body.dataset.bg = PEACH_PAGES.has(n) ? "peach" : "white";
-    document.body.dataset.align = BOTTOM_ALIGN_PAGES.has(n) ? "bottom" : "center";
     if (location.hash !== "#" + n) history.replaceState(null, "", "#" + n);
     $("num").textContent = n;
     $("ptitle").textContent = titleOf(n);
@@ -118,7 +145,7 @@
       }
       if (k >= 1 && !busy) { start = 0; current >= N ? show(1, 1) : go(1); }
     }
-    setInterval(tick, 50);
+    (function loop() { tick(); requestAnimationFrame(loop); })();
     return {
       play() { playing = true; held = 0; start = 0; document.body.classList.add("is-playing"); $("play").setAttribute("aria-label", "Pause"); $("next").disabled = false; },
       stop() { playing = false; document.body.classList.remove("is-playing"); bar.style.transform = "scaleX(0)"; $("play").setAttribute("aria-label", "Play"); },
